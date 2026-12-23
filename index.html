@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#153e32">
+<title>À parts égales — Diviser une addition</title>
+<style>
+*{box-sizing:border-box}
+:root{--vert:#153e32;--papier:#fffaf0;--orange:#e66a32;--gris:#52685d}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:32px 16px;background-color:var(--vert);background-image:linear-gradient(90deg,#ffffff06 1px,transparent 1px),linear-gradient(#ffffff06 1px,transparent 1px);background-size:28px 28px;color:var(--vert);font:16px/1.5 system-ui,sans-serif}
+main{width:min(100%,420px);background:var(--papier);padding:28px clamp(20px,6vw,36px);position:relative;box-shadow:0 16px 48px #071e1866}
+main:before,main:after{content:"";position:absolute;left:0;right:0;height:10px;background:linear-gradient(135deg,transparent 50%,var(--papier) 50%) 0 0/16px 16px,linear-gradient(225deg,transparent 50%,var(--papier) 50%) 0 0/16px 16px}
+main:before{top:-8px}
+main:after{bottom:-8px;transform:rotate(180deg)}
+header,footer{text-align:center}
+svg{display:block;width:104px;height:76px;margin:0 auto 10px}
+.kicker,footer,.section{font:700 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:2px}
+h1{font:italic 700 clamp(32px,8.5vw,43px)/1.15 Georgia,serif;letter-spacing:-1.6px;margin:8px 0}
+p{margin:0}
+header p{font-size:14px;color:var(--gris)}
+form{margin-top:24px;padding-top:21px;border-top:1px dashed #91a397}
+label{display:block;font-weight:650;font-size:14px;margin-bottom:7px}
+.field{display:flex;align-items:center;background:#fffdf7;border:1.5px solid #52685d;border-radius:10px;padding:4px;gap:6px}
+.field:focus-within{border-color:var(--vert);box-shadow:0 0 0 2px #153e3225}
+input,button{font:inherit;color:inherit}
+input{width:100%;min-width:0;border:0;background:transparent;font-size:25px;font-weight:600;line-height:1.4;padding:5px 10px;outline:none;font-variant-numeric:tabular-nums}
+input[aria-invalid=true]{color:#a13417}
+.currency{font:italic 26px Georgia,serif;padding-right:13px;color:var(--gris)}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.step{flex:0 0 44px;height:44px;background:var(--vert);color:var(--papier);border-radius:7px;font-size:26px;line-height:1}
+.step:disabled{opacity:.35;cursor:default}
+.step:not(:disabled):active{transform:scale(.94)}
+#personnes{text-align:center}
+.error{font-size:13px;color:#a13417;margin-top:5px}
+.group{margin-bottom:18px}
+.result{margin-top:24px;border-top:2px solid var(--vert);border-bottom:1px dashed #91a397;padding:20px 0}
+.section{display:flex;align-items:center;gap:9px}
+.section:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}
+.line strong{font:700 clamp(25px,7vw,34px)/1.2 Georgia,serif;letter-spacing:-1px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.line span{font-size:15px}
+.total{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #d5dacd;margin-top:16px;padding-top:12px;font:600 14px/1.5 ui-monospace,monospace}
+.note{font-size:13px;color:var(--gris);margin-top:10px}
+.reset{display:block;margin:12px auto 8px;min-height:44px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+footer{color:var(--gris);letter-spacing:1.6px}
+footer span{color:var(--orange);font-size:16px}
+@media(max-width:350px){main{padding:22px 16px}.line strong{font-size:24px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 120 86" fill="none" stroke="#153e32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<ellipse cx="60" cy="72" rx="45" ry="7" fill="#e9e4d4" stroke="none"/>
+<ellipse cx="59" cy="56" rx="47" ry="15" fill="#fffaf0"/>
+<path d="M12 56q5 21 47 21t47-21"/>
+<ellipse cx="59" cy="55" rx="34" ry="9"/>
+<path d="M36 29h46q-1 29-21 29h-4Q37 58 36 29Z" fill="#fffaf0"/>
+<path d="M82 34q17-5 14 6-2 9-18 10"/>
+<ellipse cx="59" cy="29" rx="23" ry="6" fill="#e66a32"/>
+<path d="M46 39q2 8 8 10M50 17c-8-7 6-8 0-14M62 17c-8-7 6-8 0-14M74 17c-6-5 4-7 1-11"/>
+<path d="M15 22h12m-6-6v12M99 13v10m-5-5h10" stroke="#e66a32"/>
+</svg>
+<div class="kicker">L'addition entre amis</div>
+<h1>À parts égales</h1>
+<p>Une addition, des amis, au centime près.</p>
+</header>
+<form id="addition" novalidate autocomplete="off">
+<div class="group">
+<label for="montant">Addition en euros</label>
+<div class="field">
+<input id="montant" inputmode="decimal" value="50" aria-describedby="errM" spellcheck="false">
+<span class="currency" aria-hidden="true">€</span>
+</div>
+<p class="error" id="errM" aria-live="polite"></p>
+</div>
+<label for="personnes">Nombre de personnes</label>
+<div class="field">
+<button class="step" id="moins" type="button" aria-label="Retirer une personne">−</button>
+<input id="personnes" inputmode="numeric" value="3" aria-describedby="errP" spellcheck="false">
+<button class="step" id="plus" type="button" aria-label="Ajouter une personne">+</button>
+</div>
+<p class="error" id="errP" aria-live="polite"></p>
+<section class="result" aria-labelledby="titre">
+<div class="section" id="titre">À régler par personne</div>
+<div id="resultat" role="status" aria-live="polite" aria-atomic="true"></div>
+</section>
+<button type="reset" class="reset">↺ Réinitialiser</button>
+</form>
+<footer>Merci <span>✳</span> et à bientôt !</footer>
+</main>
+<script>
+function partager(montant, personnes) {
+  if(typeof montant!=="string"||typeof personnes!=="string")return null;
+  const m=/^([0-9]+)(?:[.,]([0-9]{1,2}))?$/.exec(montant.trim());
+  const p=personnes.trim();
+  if(!m||!/^[0-9]+$/.test(p))return null;
+  const c=Number(m[1])*100+Number((m[2]||"").padEnd(2,"0"));
+  const n=Number(p);
+  if(c<1||c>99999999||n<1||n>50)return null;
+  const q=Math.floor(c/n),r=c%n;
+  return Array.from({length:n},(_,i)=>q+(i<r?1:0));
+}
+const $=id=>document.getElementById(id);
+const form=$("addition"),montant=$("montant"),personnes=$("personnes");
+const resultat=$("resultat");
+const euros=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
+const prix=c=>euros.format(c/100);
+function element(tag,texte,classe){
+  const el=document.createElement(tag);
+  el.textContent=texte;
+  if(classe)el.className=classe;
+  return el;
+}
+function actualiser(){
+  const m=montant.value,p=personnes.value;
+  const parts=partager(m,p);
+  const okM=partager(m,"1")!==null,okP=partager("1",p)!==null;
+  montant.setAttribute("aria-invalid",String(!okM));
+  personnes.setAttribute("aria-invalid",String(!okP));
+  $("errM").textContent=okM?"":"De 0,01 à 999 999,99 €, avec deux décimales maximum.";
+  $("errP").textContent=okP?"":"Saisissez un nombre entier de 1 à 50.";
+  $("moins").disabled=!okP||Number(p)===1;
+  $("plus").disabled=!okP||Number(p)===50;
+  const frag=document.createDocumentFragment();
+  if(!parts){
+    frag.append(element("p","Vérifiez les champs pour afficher le partage.","note"));
+  }else{
+    const groupes=new Map();
+    for(const c of parts)groupes.set(c,(groupes.get(c)||0)+1);
+    for(const [c,n] of groupes){
+      const ligne=element("div","","line");
+      ligne.append(element("span",n+" personne"+(n>1?"s":"")),element("strong",prix(c)));
+      frag.append(ligne);
+    }
+    if(groupes.size>1)frag.append(element("p","Montants par personne : 1 centime d’écart entre les parts.","note"));
+    const total=element("div","","total");
+    total.append(element("span","Total"),element("span",prix(parts.reduce((a,b)=>a+b,0))));
+    frag.append(total);
+  }
+  resultat.replaceChildren(frag);
+}
+function ajuster(delta){
+  if(!partager("1",personnes.value))return;
+  const n=Number(personnes.value)+delta;
+  personnes.value=String(Math.max(1,Math.min(50,n)));
+  actualiser();
+}
+$("moins").addEventListener("click",()=>ajuster(-1));
+$("plus").addEventListener("click",()=>ajuster(1));
+form.addEventListener("input",actualiser);
+form.addEventListener("submit",e=>e.preventDefault());
+form.addEventListener("reset",()=>setTimeout(()=>{actualiser();montant.focus();montant.select()},0));
+actualiser();
+</script>
+</body>
+</html>
