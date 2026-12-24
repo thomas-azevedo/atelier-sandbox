@@ -1,0 +1,110 @@
+[
+  {
+    "op": "fill",
+    "id": "montant",
+    "value": "60"
+  },
+  {
+    "op": "contains",
+    "id": "resultat",
+    "value": "20,00"
+  },
+  {
+    "op": "click",
+    "id": "tip5"
+  },
+  {
+    "op": "contains",
+    "id": "resultat",
+    "value": "21,00"
+  },
+  {
+    "op": "click",
+    "id": "tip10"
+  },
+  {
+    "op": "contains",
+    "id": "resultat",
+    "value": "66,00"
+  },
+  {
+    "op": "click",
+    "id": "tip15"
+  },
+  {
+    "op": "contains",
+    "id": "resultat",
+    "value": "23,00"
+  },
+  {
+    "op": "click",
+    "id": "libre"
+  },
+  {
+    "op": "fill",
+    "id": "extra",
+    "value": "2,50"
+  },
+  {
+    "op": "contains",
+    "id": "resultat",
+    "value": "62,50"
+  },
+  {
+    "op": "contains",
+    "id": "resultat",
+    "value": "20,84"
+  },
+  {
+    "op": "fill",
+    "id": "extra",
+    "value": "-1"
+  },
+  {
+    "op": "contains",
+    "id": "resultat",
+    "value": "Vérifiez"
+  },
+  {
+    "op": "fill",
+    "id": "extra",
+    "value": "1.234"
+  },
+  {
+    "op": "contains",
+    "id": "errT",
+    "value": "décimales"
+  },
+  {
+    "op": "click",
+    "id": "tip0"
+  },
+  {
+    "op": "contains",
+    "id": "resultat",
+    "value": "60,00"
+  },
+  {
+    "op": "fill",
+    "id": "montant",
+    "value": "0,10"
+  },
+  {
+    "op": "click",
+    "id": "tip5"
+  },
+  {
+    "op": "contains",
+    "id": "resultat",
+    "value": "0,11"
+  },
+  {
+    "op": "click",
+    "id": "reset"
+  },
+  {
+    "op": "contains",
+    "id": "resultat",
+    "value": "50,00"
+  }
+]
