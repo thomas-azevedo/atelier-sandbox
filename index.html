@@ -29,9 +29,13 @@ input[aria-invalid=true]{color:#a13417}
 .currency{font:italic 26px Georgia,serif;padding-right:13px;color:var(--gris)}
 button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
-.step{flex:0 0 44px;height:44px;background:var(--vert);color:var(--papier);border-radius:7px;font-size:26px;line-height:1}
-.step:disabled{opacity:.35;cursor:default}
-.step:not(:disabled):active{transform:scale(.94)}
+.step{flex:0 0 44px;height:44px;background:var(--vert);color:var(--papier);font-size:26px;line-height:1}
+.step,.reset{border-radius:12px;box-shadow:0 2px 6px #153e3224,0 1px 2px #153e3214}
+.step:disabled{opacity:.35;cursor:default;box-shadow:none}
+@media (prefers-reduced-motion:no-preference){
+.step,.reset{transition:transform 120ms ease-out,box-shadow 120ms ease-out}
+.step:enabled:active,.reset:enabled:active{transform:scale(.96);box-shadow:0 1px 2px #153e321a}
+}
 #personnes{text-align:center}
 .error{font-size:13px;color:#a13417;margin-top:5px}
 .group{margin-bottom:18px}
@@ -43,10 +47,23 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 .line span{font-size:15px}
 .total{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #d5dacd;margin-top:16px;padding-top:12px;font:600 14px/1.5 ui-monospace,monospace}
 .note{font-size:13px;color:var(--gris);margin-top:10px}
-.reset{display:block;margin:12px auto 8px;min-height:44px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.reset{display:block;margin:12px auto 8px;min-height:44px;padding:0 18px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 footer{color:var(--gris);letter-spacing:1.6px}
 footer span{color:var(--orange);font-size:16px}
 @media(max-width:350px){main{padding:22px 16px}.line strong{font-size:24px}}
+main{min-width:0}
+fieldset{min-width:0;margin:18px 0 0;padding:0;border:0}
+legend{font-size:14px;font-weight:650;padding:0;margin-bottom:7px}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.choices label{position:relative;margin:0;cursor:pointer}
+.choices label:last-child{grid-column:1/-1}
+.choices input{position:absolute;opacity:0;inset:0;height:100%;margin:0;cursor:pointer}
+.choices span{display:grid;place-items:center;min-height:44px;border:1px solid var(--gris);border-radius:8px;font-size:14px}
+.choices input:checked+span{background:var(--vert);color:var(--papier);box-shadow:inset 0 -3px var(--orange)}
+.choices input:focus-visible+span{outline:3px solid var(--orange);outline-offset:1px}
+#custom{margin-top:10px}
+.total,.detail{flex-wrap:wrap}
+.detail{display:flex;justify-content:space-between;font-size:14px;margin-top:8px;color:var(--gris)}
 </style>
 </head>
 <body>
@@ -83,23 +100,43 @@ footer span{color:var(--orange);font-size:16px}
 <button class="step" id="plus" type="button" aria-label="Ajouter une personne">+</button>
 </div>
 <p class="error" id="errP" aria-live="polite"></p>
+<fieldset>
+<legend>Pourboire</legend>
+<div class="choices">
+<label><input type="radio" name="tip" id="tip0" value="0" checked><span>Aucun</span></label>
+<label><input type="radio" name="tip" id="tip5" value="5"><span>5 %</span></label>
+<label><input type="radio" name="tip" id="tip10" value="10"><span>10 %</span></label>
+<label><input type="radio" name="tip" id="tip15" value="15"><span>15 %</span></label>
+<label><input type="radio" name="tip" id="libre" value="libre"><span>Montant personnalisé (€)</span></label>
+</div>
+<div id="custom" hidden>
+<label for="extra">Pourboire en euros</label>
+<div class="field"><input id="extra" inputmode="decimal" aria-describedby="errT" placeholder="0,00"><span class="currency" aria-hidden="true">€</span></div>
+<p class="error" id="errT" aria-live="polite"></p>
+</div>
+</fieldset>
 <section class="result" aria-labelledby="titre">
 <div class="section" id="titre">À régler par personne</div>
 <div id="resultat" role="status" aria-live="polite" aria-atomic="true"></div>
 </section>
-<button type="reset" class="reset">↺ Réinitialiser</button>
+<button id="reset" type="reset" class="reset">↺ Réinitialiser</button>
 </form>
 <footer>Merci <span>✳</span> et à bientôt !</footer>
 </main>
 <script>
-function partager(montant, personnes) {
-  if(typeof montant!=="string"||typeof personnes!=="string")return null;
-  const m=/^([0-9]+)(?:[.,]([0-9]{1,2}))?$/.exec(montant.trim());
-  const p=personnes.trim();
-  if(!m||!/^[0-9]+$/.test(p))return null;
+function centimes(texte){
+  if(typeof texte!=="string")return null;
+  const m=/^([0-9]+)(?:[.,]([0-9]{1,2}))?$/.exec(texte.trim());
+  if(!m)return null;
   const c=Number(m[1])*100+Number((m[2]||"").padEnd(2,"0"));
-  const n=Number(p);
-  if(c<1||c>99999999||n<1||n>50)return null;
+  return c<=99999999?c:null;
+}
+function partager(montant, personnes, supplement=0) {
+  const base=centimes(montant);
+  if(!base||typeof personnes!=="string"||!/^\d+$/.test(personnes.trim()))return null;
+  if(!Number.isInteger(supplement)||supplement<0||supplement>99999999)return null;
+  const n=Number(personnes),c=base+supplement;
+  if(n<1||n>50)return null;
   const q=Math.floor(c/n),r=c%n;
   return Array.from({length:n},(_,i)=>q+(i<r?1:0));
 }
@@ -116,7 +153,13 @@ function element(tag,texte,classe){
 }
 function actualiser(){
   const m=montant.value,p=personnes.value;
-  const parts=partager(m,p);
+  const base=centimes(m), libre=$("libre").checked;
+  $("custom").hidden=!libre;
+  $("extra").disabled=!libre;
+  const tip=libre?centimes($("extra").value):Math.floor((base*Number(form.elements.tip.value)+50)/100);
+  $("extra").setAttribute("aria-invalid",String(tip===null));
+  $("errT").textContent=tip===null?"De 0 à 999 999,99 €, avec deux décimales maximum.":"";
+  const parts=partager(m,p,tip);
   const okM=partager(m,"1")!==null,okP=partager("1",p)!==null;
   montant.setAttribute("aria-invalid",String(!okM));
   personnes.setAttribute("aria-invalid",String(!okP));
@@ -136,6 +179,11 @@ function actualiser(){
       frag.append(ligne);
     }
     if(groupes.size>1)frag.append(element("p","Montants par personne : 1 centime d’écart entre les parts.","note"));
+    for(const [nom,valeur] of [["Addition",base],["Pourboire",tip]]){
+      const detail=element("div","","detail");
+      detail.append(element("span",nom),element("span",prix(valeur)));
+      frag.append(detail);
+    }
     const total=element("div","","total");
     total.append(element("span","Total"),element("span",prix(parts.reduce((a,b)=>a+b,0))));
     frag.append(total);
@@ -152,7 +200,14 @@ $("moins").addEventListener("click",()=>ajuster(-1));
 $("plus").addEventListener("click",()=>ajuster(1));
 form.addEventListener("input",actualiser);
 form.addEventListener("submit",e=>e.preventDefault());
-form.addEventListener("reset",()=>setTimeout(()=>{actualiser();montant.focus();montant.select()},0));
+form.addEventListener("reset",e=>{
+  e.preventDefault();
+  montant.value=montant.defaultValue;
+  personnes.value=personnes.defaultValue;
+  $("tip0").checked=true;
+  $("extra").value="";
+  actualiser();montant.focus();montant.select();
+});
 actualiser();
 </script>
 </body>
